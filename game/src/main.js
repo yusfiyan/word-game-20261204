@@ -1,17 +1,18 @@
-// WORDLOOM's boot and loop: read ?seed=N and ?shot=..., wire input to the state
-// machine, tick the 90-second clock, play sounds on every weave, and paint the
-// current screen every frame. In shot mode it stages one deterministic scene,
-// paints it twice and sets window.__shotReady for the screenshot taker.
+// WORDLOOM v2's boot and loop: read ?seed=N and ?shot=..., wire input to the
+// state machine, tick the 90-second clock, play sounds on every weave, and
+// paint the current screen every frame. In shot mode it stages one
+// deterministic scene, paints it twice and sets window.__shotReady for the
+// screenshot taker.
 import { BEST_KEY } from './config.js';
 import {
-  createGame, startRun, addToPath, clearPath, submitPath,
+  createGame, startRun, addToPath, clearPath, submitPath, useKnot,
   tick, continueRun, SCREEN_TITLE, SCREEN_HOWTO, SCREEN_PLAY,
   SCREEN_TAPESTRY_DONE, SCREEN_GAME_OVER,
 } from './state.js';
-import { createInput, ACTION_CONFIRM, ACTION_CLEAR, ACTION_HOWTO, ACTION_MUTE, ACTION_RESTART } from './input.js';
+import { createInput, ACTION_CONFIRM, ACTION_CLEAR, ACTION_HOWTO, ACTION_MUTE, ACTION_RESTART, ACTION_KNOT } from './input.js';
 import { createRenderer, buttonAt as renderButtonAt } from './render.js';
 import { stageShot } from './shots.js';
-import { playPick, playWeave, playPattern, playBreak, playInvalid, playTapestryDone, playTimeWarning, ensureAudio } from './audio.js';
+import { playPick, playWeave, playPattern, playBreak, playSnap, playKnot, playInvalid, playTapestryDone, playTimeWarning, ensureAudio } from './audio.js';
 
 const MAX_FRAME = 0.25;
 const LOW_TIME_WARNING = 10;
@@ -54,6 +55,7 @@ function soundFor(result) {
     playWeave(game.combo);
     playPattern();
   } else if (result.kind === 'break') playBreak();
+  else if (result.kind === 'snap') playSnap();
   else if (result.kind === 'invalid' || result.kind === 'short') playInvalid();
 }
 
@@ -79,7 +81,7 @@ function runGame() {
     ensureAudio();
     startRun(game);
     lowTimeWarned = false;
-    announce('Playing. Weave a word that fits the pattern card.');
+    announce('Playing. Weave a word that fits the pattern card — and mind the thread.');
   }
 
   function endRun() {
@@ -108,6 +110,12 @@ function runGame() {
     if (bits & ACTION_RESTART) {
       if (game.screen === SCREEN_PLAY || game.screen === SCREEN_TAPESTRY_DONE || game.screen === SCREEN_GAME_OVER) {
         beginRun();
+      }
+      return;
+    }
+    if (bits & ACTION_KNOT) {
+      if (game.screen === SCREEN_PLAY) {
+        if (useKnot(game) && !game.muted) playKnot();
       }
       return;
     }
@@ -151,6 +159,7 @@ function runGame() {
     if (game.screen === SCREEN_PLAY) {
       const button = renderButtonAt(x, y);
       if (button === 'mute') handleAction(ACTION_MUTE);
+      else if (button === 'knot') handleAction(ACTION_KNOT);
       else if (button === 'howto') handleAction(ACTION_HOWTO);
       else if (button === 'restart') handleAction(ACTION_RESTART);
     }

@@ -1,6 +1,9 @@
-// WORDLOOM's sounds: WebAudio oscillator beeps and chimes only. No audio files,
-// no network, nothing downloaded. A mute flag lives on the game state; this module
-// only turns note names into sound when it is allowed to.
+// WORDLOOM v2's sounds: WebAudio oscillator notes only. No audio files, no
+// network, nothing downloaded. A mute flag lives on the game state; this
+// module only turns note names into sound when it is allowed to. Each
+// outcome has its own voice: a rising chime for a woven word, a bright
+// fanfare for a pattern match, a low buzz for a pattern break, a sharp snap
+// for a broken thread, and a soft thunk for the knot.
 let audioContext = null;
 
 /** Lazily create the one shared AudioContext (browsers want a user gesture first). */
@@ -41,9 +44,9 @@ export function playPick(step) {
   note(420 + step * 40, 0.09, 0, 'sine', 0.08);
 }
 
-/** A word woven in: a little three-note chime, higher when the combo is hot. */
-export function playWeave(combo) {
-  const base = 523 * (1 + Math.min(combo, 8) * 0.06);
+/** A word woven in: a little three-note chime, higher when the chain is hot. */
+export function playWeave(chain) {
+  const base = 523 * (1 + Math.min(chain, 8) * 0.06);
   note(base, 0.14);
   note(base * 1.25, 0.14, 0.09);
   note(base * 1.5, 0.22, 0.18);
@@ -60,6 +63,18 @@ export function playPattern() {
 /** A word that breaks the pattern: a low, flat buzz. */
 export function playBreak() {
   note(196, 0.22, 0, 'sawtooth', 0.05);
+}
+
+/** The thread snapping: a sharp descending crack. */
+export function playSnap() {
+  note(740, 0.08, 0, 'square', 0.07);
+  note(311, 0.2, 0.07, 'square', 0.07);
+}
+
+/** A knot tied: a soft low thunk. */
+export function playKnot() {
+  note(262, 0.16, 0, 'triangle', 0.12);
+  note(196, 0.2, 0.1, 'triangle', 0.1);
 }
 
 /** Not a word at all: two dull thuds. */

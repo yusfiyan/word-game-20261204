@@ -1,7 +1,8 @@
-// WORDLOOM input: drag or click across neighbouring tiles to weave a path,
-// release to submit it; keyboard for everything else. The canvas is drawn at a
-// fixed 1280x720 and scaled by CSS, so pointer positions are mapped back to
-// that logical size before they are turned into board cells.
+// WORDLOOM v2 input: drag or click across neighbouring tiles to weave a
+// path, release to submit it; keyboard for everything else, including K for
+// the knot. The canvas is drawn at a fixed 1280x720 and scaled by CSS, so
+// pointer positions are mapped back to that logical size before they are
+// turned into board cells.
 import { COLS, ROWS } from './config.js';
 
 export const ACTION_CONFIRM = 1;
@@ -9,6 +10,7 @@ export const ACTION_CLEAR = 2;
 export const ACTION_HOWTO = 4;
 export const ACTION_MUTE = 8;
 export const ACTION_RESTART = 16;
+export const ACTION_KNOT = 32;
 
 export const LOGICAL_WIDTH = 1280;
 export const LOGICAL_HEIGHT = 720;
@@ -31,10 +33,10 @@ export function cellAt(x, y) {
 }
 
 /**
- * Attach pointer and keyboard listeners to `canvas`. The caller reads the path
- * events through the callbacks: onTile(row, col) when a tile joins the path,
- * onSubmit() when the pointer is released, onAction(bits) for keyboard actions.
- * Returns a detach function.
+ * Attach pointer and keyboard listeners to `canvas`. The caller reads the
+ * path events through the callbacks: onTile(row, col) when a tile joins the
+ * path, onSubmit() when the pointer is released, onAction(bits) for keyboard
+ * actions. Returns a detach function.
  */
 export function createInput(canvas, hooks) {
   let dragging = false;
@@ -91,6 +93,8 @@ export function createInput(canvas, hooks) {
       hooks.onAction(ACTION_MUTE);
     } else if (k === 'r' || k === 'R') {
       hooks.onAction(ACTION_RESTART);
+    } else if (k === 'k' || k === 'K') {
+      hooks.onAction(ACTION_KNOT);
     }
   }
 
